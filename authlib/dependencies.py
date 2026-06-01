@@ -27,27 +27,27 @@ class KeycloakAuth:
 
         return user
 
-    def require_realm_role(self, role: str) -> Callable:
+    def require_realm_role(self, roles: list[str]) -> Callable:
         async def dependency(
             user: AuthenticatedUser = Depends(self.current_user),
         ) -> AuthenticatedUser:
 
-            if role not in user.realm_roles:
-                raise ForbiddenException(f"Missing realm role: {role}")
+            if not set(roles).intersection(user.realm_roles):
+                raise ForbiddenException(f"Missing realm role(s): {roles}")
 
             return user
 
         return dependency
 
-    def require_client_role(self, role: str) -> Callable:
+    def require_client_role(self, roles: list[str]) -> Callable:
         async def dependency(
             user: AuthenticatedUser = Depends(self.current_user),
         ) -> AuthenticatedUser:
 
-            roles = user.client_roles.get(self.client_id, [])
+            client_roles = user.client_roles.get(self.client_id, [])
 
-            if role not in roles:
-                raise ForbiddenException(f"Missing client role: {role}")
+            if not set(roles).intersection(client_roles):
+                raise ForbiddenException(f"Missing client role(s): {roles}")
 
             return user
 

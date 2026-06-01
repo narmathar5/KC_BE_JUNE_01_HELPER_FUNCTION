@@ -32,11 +32,29 @@ async def read_current_user(
         "groups": current_user.groups,    
     }
 
+@app.get("/api/realms")
+async def read_realms(
+    current_user: AuthenticatedUser = Depends(auth.require_realm_role(["FINUSERS"]))
+    ) -> dict:
+    return {
+        "message": "Realms access granted!",
+        "user": current_user.username,    
+    }
+
+@app.get("/api/clients")
+async def read_clients(
+    current_user: AuthenticatedUser = Depends(auth.require_client_role(["api-admin"]))
+    ) -> dict:
+    return {
+        "message": "Client access granted!",
+        "user": current_user.username,    
+    }
+
 @app.get("/api/group")
-async def read_finance_group(
+async def read_group(
     current_user: AuthenticatedUser = Depends(auth.require_group(["/FIN_ADMIN", "/FIN_USERS"]))
     ) -> dict:
     return {
-        "message": "Welcome to the finance group!",
+        "message": "Group access granted!",
         "user": current_user.username,    
     }

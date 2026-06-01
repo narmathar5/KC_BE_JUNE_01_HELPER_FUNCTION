@@ -72,6 +72,6 @@ class KeycloakTokenVerifier:
                 client: access.get("roles", [])
                 for client, access in resource_access.items()
             },
-            groups=payload.get("groups", []),
+            groups=payload.get("groups", []), # Change based on token structure
             raw_token=payload,
         )
